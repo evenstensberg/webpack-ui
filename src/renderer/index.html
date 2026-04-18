@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+    <title>Webpack UI</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">⬢</span>
+        <span class="title">Webpack UI</span>
+      </div>
+      <div class="project-picker">
+        <button id="open-project" class="btn primary">Open project…</button>
+        <span id="project-path" class="path muted">No project loaded</span>
+      </div>
+      <div class="controls">
+        <select id="mode" class="select">
+          <option value="development">development</option>
+          <option value="production" selected>production</option>
+        </select>
+        <button id="run" class="btn" disabled>Build</button>
+        <button id="watch" class="btn" disabled>Watch</button>
+        <button id="stop" class="btn ghost" disabled>Stop</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="bundle">Bundle</button>
+      <button class="tab" data-tab="treeshake">Tree-shaking</button>
+      <button class="tab" data-tab="perf">Performance</button>
+      <button class="tab" data-tab="logs">Logs</button>
+    </nav>
+
+    <main>
+      <section id="tab-overview" class="tab-panel active">
+        <div class="cards">
+          <div class="card">
+            <div class="card-label">Total bundle size</div>
+            <div class="card-value" id="ov-total">—</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Build time</div>
+            <div class="card-value" id="ov-time">—</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Assets</div>
+            <div class="card-value" id="ov-assets">—</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Wasted exports</div>
+            <div class="card-value" id="ov-wasted">—</div>
+          </div>
+          <div class="card warn-card">
+            <div class="card-label">Performance warnings</div>
+            <div class="card-value" id="ov-warnings">—</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Webpack</div>
+            <div class="card-value small" id="ov-version">—</div>
+          </div>
+        </div>
+
+        <div class="empty" id="ov-empty">
+          Open a project that contains a <code>webpack.config.js</code>, then click
+          <strong>Build</strong> to inspect bundle size, tree-shaking, and performance.
+        </div>
+      </section>
+
+      <section id="tab-bundle" class="tab-panel">
+        <h2>Assets by size</h2>
+        <div id="asset-list" class="bar-list"></div>
+        <h2>Top 50 modules</h2>
+        <div id="module-list" class="bar-list"></div>
+      </section>
+
+      <section id="tab-treeshake" class="tab-panel">
+        <div class="summary-row" id="ts-summary"></div>
+        <h2>Modules with unused exports</h2>
+        <table class="grid">
+          <thead>
+            <tr><th>Module</th><th>Size</th><th>Unused exports</th><th>Bailouts</th></tr>
+          </thead>
+          <tbody id="ts-rows"></tbody>
+        </table>
+      </section>
+
+      <section id="tab-perf" class="tab-panel">
+        <h2>Warnings</h2>
+        <ul id="perf-warnings" class="warn-list"></ul>
+        <h2>Entrypoints</h2>
+        <div id="perf-entrypoints" class="bar-list"></div>
+        <h2>Slowest modules to build</h2>
+        <div id="perf-slow" class="bar-list"></div>
+      </section>
+
+      <section id="tab-logs" class="tab-panel">
+        <pre id="log-output" class="log"></pre>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
