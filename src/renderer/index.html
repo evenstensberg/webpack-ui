@@ -33,6 +33,7 @@
       <button class="tab" data-tab="bundle">Bundle</button>
       <button class="tab" data-tab="treeshake">Tree-shaking</button>
       <button class="tab" data-tab="perf">Performance</button>
+      <button class="tab" data-tab="deps">Dependencies</button>
       <button class="tab" data-tab="logs">Logs</button>
     </nav>
 
@@ -96,6 +97,18 @@
         <div id="perf-entrypoints" class="bar-list"></div>
         <h2>Slowest modules to build</h2>
         <div id="perf-slow" class="bar-list"></div>
+      </section>
+
+      <section id="tab-deps" class="tab-panel">
+        <div class="summary-row" id="deps-summary"></div>
+        <h2>Most coupled modules</h2>
+        <div id="deps-coupled" class="bar-list"></div>
+        <h2>Most imported modules</h2>
+        <div id="deps-imported" class="bar-list"></div>
+        <h2>Circular dependencies</h2>
+        <ul id="deps-cycles" class="warn-list"></ul>
+        <h2>Orphaned modules</h2>
+        <ul id="deps-orphans" class="warn-list"></ul>
       </section>
 
       <section id="tab-logs" class="tab-panel">

@@ -3,6 +3,8 @@
 //   2. treeShake – modules with unused exports or sideEffect bailouts
 //   3. perf      – timings + asset size budget warnings
 
+const { analyzeDependencies } = require('./dependency-graph');
+
 const KB = 1024;
 const PERF_BUDGETS = {
   asset: 244 * KB,        // webpack's default asset-size warning
@@ -19,13 +21,16 @@ function flattenModules(modules, out = []) {
 
 function analyzeBundle(stats) {
   const assets = (stats.assets || [])
-    .map((a) => ({
-      name: a.name,
+    .map((a) => {
+      const assetName = a.name || '(unnamed asset)';
+      return {
+      name: assetName,
       size: a.size,
       chunks: a.chunks,
-      type: path.extname(a.name).slice(1) || 'other',
+      type: path.extname(assetName).slice(1) || 'other',
       info: a.info || {},
-    }))
+    };
+    })
     .sort((a, b) => b.size - a.size);
 
   const totalSize = assets.reduce((sum, a) => sum + a.size, 0);
@@ -168,6 +173,7 @@ function analyzeStats(stats, ctx = {}) {
     bundle: analyzeBundle(stats),
     treeShake: analyzeTreeShaking(stats),
     perf: analyzePerformance(stats, { durationMs: ctx.durationMs || 0 }),
+    dependencies: analyzeDependencies(stats),
     meta: {
       generatedAt: Date.now(),
     },

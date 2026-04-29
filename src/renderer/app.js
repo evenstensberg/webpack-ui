@@ -28,6 +28,11 @@ const els = {
   perfWarnings: document.getElementById('perf-warnings'),
   perfEntrypoints: document.getElementById('perf-entrypoints'),
   perfSlow: document.getElementById('perf-slow'),
+  depsSummary: document.getElementById('deps-summary'),
+  depsCoupled: document.getElementById('deps-coupled'),
+  depsImported: document.getElementById('deps-imported'),
+  depsCycles: document.getElementById('deps-cycles'),
+  depsOrphans: document.getElementById('deps-orphans'),
 };
 
 function formatBytes(n) {
@@ -202,12 +207,76 @@ function renderPerf(a) {
   }
 }
 
+function renderDependencies(a) {
+  const d = a.dependencies;
+  if (!d) return;
+
+  els.depsSummary.innerHTML = `
+    <span class="pill"><strong>${d.summary.totalModules}</strong>modules</span>
+    <span class="pill"><strong>${d.summary.totalDependencies}</strong>dependency links</span>
+    <span class="pill"><strong>${d.summary.circularDependencies}</strong>cycles</span>
+    <span class="pill"><strong>${d.summary.orphanedModules}</strong>orphans</span>
+  `;
+
+  const coupled = d.mostCoupled.slice(0, 20);
+  const maxCoupled = Math.max(1, ...coupled.map((m) => m.dependencyCount));
+  renderBars(
+    els.depsCoupled,
+    coupled,
+    (x) => x.name,
+    (x) => x.dependencyCount,
+    maxCoupled,
+    (_item, size) => (size >= 10 ? 'warn' : null)
+  );
+
+  const imported = d.mostImported.slice(0, 20);
+  const maxImported = Math.max(1, ...imported.map((m) => m.importedBy));
+  renderBars(
+    els.depsImported,
+    imported,
+    (x) => x.name,
+    (x) => x.importedBy,
+    maxImported,
+    (_item, size) => (size >= 10 ? 'warn' : null)
+  );
+
+  els.depsCycles.innerHTML = '';
+  if (d.circularDependencies.length === 0) {
+    const li = document.createElement('li');
+    li.textContent = 'No circular dependencies detected.';
+    li.style.borderLeftColor = 'var(--accent-2)';
+    els.depsCycles.appendChild(li);
+  } else {
+    for (const cycle of d.circularDependencies) {
+      const li = document.createElement('li');
+      li.className = 'high';
+      li.textContent = cycle.join(' -> ');
+      els.depsCycles.appendChild(li);
+    }
+  }
+
+  els.depsOrphans.innerHTML = '';
+  if (d.orphanedModules.length === 0) {
+    const li = document.createElement('li');
+    li.textContent = 'No orphaned modules detected.';
+    li.style.borderLeftColor = 'var(--accent-2)';
+    els.depsOrphans.appendChild(li);
+  } else {
+    for (const name of d.orphanedModules.slice(0, 20)) {
+      const li = document.createElement('li');
+      li.textContent = name;
+      els.depsOrphans.appendChild(li);
+    }
+  }
+}
+
 function renderAll(analysis) {
   state.analysis = analysis;
   renderOverview(analysis);
   renderBundle(analysis);
   renderTreeShake(analysis);
   renderPerf(analysis);
+  renderDependencies(analysis);
 }
 
 function escapeHtml(str) {
